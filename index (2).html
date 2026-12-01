@@ -1,0 +1,871 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DO NEXT AI — Personal AI Workspace</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08111f;
+  --panel:#101c2c;
+  --panel2:#142235;
+  --border:#233449;
+  --text:#edf3fc;
+  --muted:#94a5bc;
+  --green:#42d6a3;
+  --blue:#63a6ff;
+  --red:#ff707d;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:245px;
+  background:#0b1524;
+  border-right:1px solid var(--border);
+  padding:25px 16px;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  height:100vh;
+}
+.logo{
+  font-size:24px;font-weight:800;
+  letter-spacing:-1px;padding:0 10px 28px;
+}
+.logo span{color:var(--green)}
+.logo small{
+  display:block;color:var(--muted);
+  font-size:10px;letter-spacing:3px;margin-top:5px;
+}
+.nav-label{
+  font-size:10px;color:#70839c;
+  letter-spacing:2px;padding:14px 10px 8px;
+}
+.nav-btn{
+  width:100%;padding:12px;
+  border:0;background:transparent;color:#a8b8cd;
+  border-radius:9px;text-align:left;
+  margin:3px 0;transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:#192a3d;color:white;
+}
+.nav-btn.active{border-left:3px solid var(--green)}
+.nav-btn span{margin-right:11px}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  border-top:1px solid var(--border);
+  padding-top:18px;display:flex;gap:10px;align-items:center;
+}
+.avatar{
+  width:38px;height:38px;border-radius:12px;
+  background:#193e48;display:grid;place-items:center;
+  color:var(--green);font-weight:bold;
+}
+.profile small{color:var(--muted);display:block;margin-top:4px}
+
+/* MAIN */
+.main{margin-left:245px;flex:1;padding:30px 38px}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:28px;
+}
+.topbar h2{font-size:22px}
+.topbar p{color:var(--muted);font-size:13px;margin-top:5px}
+.top-actions{display:flex;gap:10px}
+.btn{
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);padding:10px 15px;
+  border-radius:9px;transition:.2s;
+}
+.btn:hover{border-color:var(--green)}
+.btn-primary{
+  background:var(--green);color:#052017;
+  border:0;font-weight:700;
+}
+.btn-primary:hover{background:#66e9bb}
+.btn-danger{color:var(--red)}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;gap:18px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-number{font-size:28px;font-weight:750;margin:12px 0}
+.stat-foot{font-size:11px;color:var(--green)}
+.stat-icon{
+  float:right;font-size:21px;
+  background:var(--panel2);padding:9px;border-radius:10px
+}
+.section-title{
+  font-size:17px;font-weight:700;margin:27px 0 14px
+}
+.two-col{grid-template-columns:1.35fr 1fr}
+.hero{
+  background:linear-gradient(120deg,#142e39,#14243a 65%,#17304a);
+  border:1px solid #29485a;border-radius:16px;
+  padding:26px;margin-bottom:20px;
+}
+.hero h2{font-size:25px;margin-bottom:10px}
+.hero p{color:#a8bfd0;font-size:14px;line-height:1.7;max-width:600px}
+.hero button{margin-top:17px}
+.quick-grid{grid-template-columns:repeat(4,1fr)}
+.quick{
+  padding:17px;cursor:pointer;
+  border:1px solid var(--border);
+  background:var(--panel);border-radius:13px;
+  transition:.2s;
+}
+.quick:hover{transform:translateY(-2px);border-color:var(--green)}
+.quick .emoji{font-size:23px;margin-bottom:10px}
+.quick h3{font-size:13px}
+.quick p{font-size:11px;color:var(--muted);margin-top:6px}
+.list{display:flex;flex-direction:column;gap:10px}
+.task{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel2);border-radius:9px;padding:12px;
+}
+.task input[type=checkbox]{accent-color:var(--green);width:17px;height:17px}
+.task.done .task-title{text-decoration:line-through;color:var(--muted)}
+.task-title{flex:1;font-size:13px}
+.task-date{font-size:11px;color:var(--muted)}
+.task-delete{background:none;border:0;color:#7f91a7;padding:4px}
+.task-delete:hover{color:var(--red)}
+.input{
+  width:100%;background:#0a1524;color:white;
+  border:1px solid var(--border);border-radius:9px;
+  padding:12px;outline:none;margin:8px 0;
+}
+.input:focus{border-color:var(--green)}
+textarea.input{min-height:140px;resize:vertical}
+.upload{
+  border:1px dashed #395169;padding:27px;
+  text-align:center;border-radius:13px;
+  background:#0d1929;cursor:pointer;
+}
+.upload:hover{border-color:var(--green)}
+.upload p{color:var(--muted);font-size:12px;margin-top:8px}
+.output{
+  background:#0b1726;border:1px solid var(--border);
+  border-radius:12px;padding:18px;margin-top:15px;
+  white-space:pre-wrap;line-height:1.7;font-size:13px;
+}
+.tool-grid{grid-template-columns:1fr 1fr}
+.tool-card h3{margin-bottom:8px}
+.tool-card p{color:var(--muted);font-size:12px;line-height:1.6}
+.badge{
+  display:inline-block;background:#12392f;color:var(--green);
+  border-radius:20px;padding:5px 9px;font-size:10px;
+}
+.settings-row{
+  padding:17px 0;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;gap:15px;align-items:center;
+}
+.settings-row p{font-size:13px}
+.settings-row small{color:var(--muted)}
+.switch{accent-color:var(--green);width:18px;height:18px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+.footer{text-align:center;color:#52647b;font-size:11px;padding:30px 0}
+
+/* MOBILE */
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
+ .two-col{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .sidebar{width:65px;padding:15px 8px}
+ .logo{font-size:17px;padding:10px 4px}
+ .logo small,.nav-label,.nav-btn .nav-text,
+ .profile-info{display:none}
+ .nav-btn{text-align:center;padding:13px 4px}
+ .nav-btn span{margin:0;font-size:19px}
+ .profile{justify-content:center}
+ .main{margin-left:65px;padding:18px 13px}
+ .topbar h2{font-size:18px}
+ .top-actions .btn{padding:9px;font-size:12px}
+ .stats{gap:9px}
+ .card{padding:14px}
+ .stat-number{font-size:23px}
+ .quick-grid{gap:9px}
+ .quick{padding:12px}
+ .tool-grid{grid-template-columns:1fr}
+ .hero{padding:20px}
+ .hero h2{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">DO <span>NEXT</span> AI
+    <small>PERSONAL WORKSPACE</small>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">
+    <span>⌂</span><span class="nav-text">Dashboard</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('assistant',this)">
+    <span>✦</span><span class="nav-text">AI Assistant</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('documents',this)">
+    <span>▤</span><span class="nav-text">Documents</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('tasks',this)">
+    <span>☑</span><span class="nav-text">My Tasks</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('writer',this)">
+    <span>✎</span><span class="nav-text">AI Writer</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('history',this)">
+    <span>◷</span><span class="nav-text">History</span>
+  </button>
+
+  <div class="nav-label">SYSTEM</div>
+
+  <button class="nav-btn" onclick="showPage('settings',this)">
+    <span>⚙</span><span class="nav-text">Settings</span>
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">D</div>
+      <div class="profile-info">
+        <b>My Workspace</b>
+        <small>Personal Account</small>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="topbar">
+  <div>
+    <h2 id="pageTitle">Dashboard</h2>
+    <p id="todayDate"></p>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="showPage('tasks')">＋ Task</button>
+    <button class="btn btn-primary" onclick="showPage('assistant')">✦ Ask AI</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+
+<div class="hero">
+  <h2>Make your next move smarter. ✦</h2>
+  <p>Welcome to your personal AI workspace. Understand documents, organize your tasks, write better and figure out exactly what to do next.</p>
+  <button class="btn btn-primary" onclick="showPage('assistant')">Start with AI →</button>
+</div>
+
+<div class="grid stats">
+  <div class="card">
+    <span class="stat-icon">☑</span>
+    <div class="stat-label">Total Tasks</div>
+    <div class="stat-number" id="totalTasks">0</div>
+    <div class="stat-foot">Your workspace</div>
+  </div>
+  <div class="card">
+    <span class="stat-icon">✓</span>
+    <div class="stat-label">Completed</div>
+    <div class="stat-number" id="completedTasks">0</div>
+    <div class="stat-foot">Tasks finished</div>
+  </div>
+  <div class="card">
+    <span class="stat-icon">◷</span>
+    <div class="stat-label">Pending</div>
+    <div class="stat-number" id="pendingTasks">0</div>
+    <div class="stat-foot">Tasks remaining</div>
+  </div>
+  <div class="card">
+    <span class="stat-icon">▤</span>
+    <div class="stat-label">Documents</div>
+    <div class="stat-number" id="docCount">0</div>
+    <div class="stat-foot">Uploaded this session</div>
+  </div>
+</div>
+
+<h3 class="section-title">Quick Tools</h3>
+
+<div class="grid quick-grid">
+  <div class="quick" onclick="showPage('assistant')">
+    <div class="emoji">✦</div>
+    <h3>Ask AI</h3>
+    <p>Get help with anything</p>
+  </div>
+  <div class="quick" onclick="showPage('documents')">
+    <div class="emoji">📄</div>
+    <h3>Understand a Document</h3>
+    <p>Explain confusing documents</p>
+  </div>
+  <div class="quick" onclick="showPage('writer')">
+    <div class="emoji">✍️</div>
+    <h3>Write Anything</h3>
+    <p>Emails, letters, applications</p>
+  </div>
+  <div class="quick" onclick="showPage('tasks')">
+    <div class="emoji">☑️</div>
+    <h3>Plan My Work</h3>
+    <p>Organize your next steps</p>
+  </div>
+</div>
+
+<div class="grid two-col">
+  <div>
+    <h3 class="section-title">Recent Tasks</h3>
+    <div class="card">
+      <div class="list" id="dashboardTaskList"></div>
+    </div>
+  </div>
+  <div>
+    <h3 class="section-title">Your AI Workspace</h3>
+    <div class="card">
+      <h3 style="margin-bottom:10px">✦ What can I help you with?</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.7">
+        Explain something, upload a document, plan your day or create a professional message.
+      </p>
+      <button class="btn btn-primary" style="margin-top:15px" onclick="showPage('assistant')">Open AI Assistant →</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section class="page" id="assistant">
+<div class="card">
+  <span class="badge">AI WORKSPACE</span>
+  <h2 style="margin:14px 0 8px">Ask anything</h2>
+  <p style="color:var(--muted);font-size:13px">Describe a problem, question or task. Get a clear explanation and next steps.</p>
+
+  <textarea class="input" id="aiQuestion" placeholder="Example: I need to apply for university. Tell me exactly what to do, step by step..."></textarea>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <select class="input" id="aiLanguage" style="max-width:220px">
+      <option value="English">English</option>
+      <option value="Urdu">Urdu</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Simple English">Simple English</option>
+    </select>
+    <button class="btn btn-primary" onclick="askAI()">✦ Generate Answer</button>
+  </div>
+  <div id="aiOutput"></div>
+</div>
+</section>
+
+<!-- DOCUMENTS -->
+<section class="page" id="documents">
+<div class="card">
+  <span class="badge">DOCUMENT INTELLIGENCE</span>
+  <h2 style="margin:14px 0">Understand your documents</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:18px">Upload a document or paste its text. Extract important information, deadlines, instructions and action items.</p>
+
+  <label class="upload" for="fileInput">
+    <div style="font-size:30px">📁</div>
+    <b>Click to upload a document</b>
+    <p>TXT files supported for local text extraction. Other formats can be selected for demo analysis.</p>
+  </label>
+  <input type="file" id="fileInput" hidden accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFile(this)">
+
+  <div id="fileName" style="color:var(--green);margin-top:12px;font-size:13px"></div>
+
+  <textarea class="input" id="documentText" placeholder="Or paste document text here..." style="margin-top:18px"></textarea>
+
+  <button class="btn btn-primary" onclick="analyzeDocument()">Analyze Document ✦</button>
+
+  <div id="documentOutput"></div>
+</div>
+</section>
+
+<!-- TASKS -->
+<section class="page" id="tasks">
+<div class="card">
+  <span class="badge">PRODUCTIVITY</span>
+  <h2 style="margin:14px 0">My Task Manager</h2>
+  <p style="color:var(--muted);font-size:13px">Add tasks, set due dates and track your progress.</p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px">
+    <input class="input" id="taskInput" placeholder="What do you need to do?" style="flex:1;min-width:150px;margin:0">
+    <input class="input" type="date" id="taskDate" style="max-width:180px;margin:0">
+    <button class="btn btn-primary" onclick="addTask()">＋ Add Task</button>
+  </div>
+
+  <h3 class="section-title">Pending</h3>
+  <div class="list" id="pendingList"></div>
+
+  <h3 class="section-title">Completed</h3>
+  <div class="list" id="doneList"></div>
+</div>
+</section>
+
+<!-- AI WRITER -->
+<section class="page" id="writer">
+<div class="card">
+  <span class="badge">AI WRITING STUDIO</span>
+  <h2 style="margin:14px 0 8px">Write anything</h2>
+  <p style="color:var(--muted);font-size:13px">Create emails, applications, messages, letters and more.</p>
+
+  <label style="display:block;margin-top:17px;font-size:13px">What do you want to write?</label>
+  <select class="input" id="writeType">
+    <option>Email</option>
+    <option>Job Application</option>
+    <option>Complaint Letter</option>
+    <option>Leave Application</option>
+    <option>Professional Message</option>
+    <option>Business Proposal</option>
+    <option>Essay</option>
+    <option>Other</option>
+  </select>
+
+  <label style="display:block;font-size:13px">Details</label>
+  <textarea class="input" id="writeDetails" placeholder="Explain what you want to write and include important details..."></textarea>
+
+  <label style="display:block;font-size:13px">Tone</label>
+  <select class="input" id="writeTone">
+    <option>Professional</option>
+    <option>Friendly</option>
+    <option>Formal</option>
+    <option>Simple</option>
+    <option>Persuasive</option>
+  </select>
+
+  <button class="btn btn-primary" onclick="writeText()">Generate Draft ✦</button>
+  <div id="writerOutput"></div>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="history">
+<div class="card">
+  <span class="badge">YOUR ACTIVITY</span>
+  <h2 style="margin:14px 0">History</h2>
+  <p style="color:var(--muted);font-size:13px">Your previous activities on this browser.</p>
+  <div class="list" id="historyList" style="margin-top:18px"></div>
+  <button class="btn btn-danger" style="margin-top:15px" onclick="clearHistory()">Clear History</button>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<div class="card">
+  <span class="badge">PERSONALIZATION</span>
+  <h2 style="margin:14px 0">Settings</h2>
+
+  <div class="settings-row">
+    <div><p>Workspace Name</p><small>Personalize your workspace</small></div>
+    <input class="input" id="workspaceName" value="My Workspace" style="width:200px">
+  </div>
+
+  <div class="settings-row">
+    <div><p>Default Language</p><small>Preferred response language</small></div>
+    <select class="input" id="defaultLanguage" style="width:180px">
+      <option>English</option>
+      <option>Urdu</option>
+      <option>Hindi</option>
+    </select>
+  </div>
+
+  <div class="settings-row">
+    <div><p>Notifications</p><small>Enable browser reminders</small></div>
+    <input type="checkbox" class="switch" id="notifications">
+  </div>
+
+  <div class="settings-row">
+    <div><p>Save Data</p><small>Save tasks locally on this device</small></div>
+    <input type="checkbox" class="switch" checked id="saveData">
+  </div>
+
+  <button class="btn btn-primary" style="margin-top:20px" onclick="saveSettings()">Save Settings</button>
+
+  <h3 class="section-title">Data Management</h3>
+  <button class="btn btn-danger" onclick="deleteAllData()">Delete all local data</button>
+</div>
+</section>
+
+<div class="footer">DO NEXT AI · Your personal productivity workspace</div>
+
+</main>
+</div>
+
+<script>
+/* ==========================
+   DO NEXT AI APP
+========================== */
+
+let tasks = JSON.parse(localStorage.getItem("donext_tasks") || "[]");
+let historyData = JSON.parse(localStorage.getItem("donext_history") || "[]");
+let docCount = 0;
+
+const titles = {
+  dashboard:"Dashboard",
+  assistant:"AI Assistant",
+  documents:"Document Intelligence",
+  tasks:"My Tasks",
+  writer:"AI Writer",
+  history:"History",
+  settings:"Settings"
+};
+
+function showPage(page,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const target=document.getElementById(page);
+  if(target) target.classList.add("active");
+
+  document.getElementById("pageTitle").textContent=titles[page]||page;
+
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+
+  renderTasks();
+  renderHistory();
+}
+
+function saveTasks(){
+  if(document.getElementById("saveData")?.checked!==false){
+    localStorage.setItem("donext_tasks",JSON.stringify(tasks));
+  }
+}
+
+function addTask(){
+  const input=document.getElementById("taskInput");
+  const date=document.getElementById("taskDate");
+
+  const title=input.value.trim();
+  if(!title){
+    alert("Please enter a task.");
+    return;
+  }
+
+  tasks.unshift({
+    id:Date.now(),
+    title:title,
+    date:date.value,
+    done:false
+  });
+
+  input.value="";
+  date.value="";
+  saveTasks();
+  renderTasks();
+  logHistory("Task added: "+title);
+}
+
+function toggleTask(id){
+  tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);
+  saveTasks();
+  renderTasks();
+}
+
+function taskHTML(t){
+  const due=t.date?new Date(t.date+"T00:00:00").toLocaleDateString():"No deadline";
+  return `
+    <div class="task ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})">
+      <span class="task-title">${escapeHTML(t.title)}</span>
+      <span class="task-date">${due}</span>
+      <button class="task-delete" onclick="deleteTask(${t.id})">✕</button>
+    </div>`;
+}
+
+function renderTasks(){
+  const pending=tasks.filter(t=>!t.done);
+  const done=tasks.filter(t=>t.done);
+
+  const p=document.getElementById("pendingList");
+  const d=document.getElementById("doneList");
+  const dash=document.getElementById("dashboardTaskList");
+
+  if(p) p.innerHTML=pending.length?pending.map(taskHTML).join(""):'<div class="empty">No pending tasks. You are all caught up!</div>';
+  if(d) d.innerHTML=done.length?done.map(taskHTML).join(""):'<div class="empty">No completed tasks yet.</div>';
+  if(dash) dash.innerHTML=tasks.length?tasks.slice(0,5).map(taskHTML).join(""):'<div class="empty">No tasks yet. Add your first task.</div>';
+
+  document.getElementById("totalTasks").textContent=tasks.length;
+  document.getElementById("completedTasks").textContent=done.length;
+  document.getElementById("pendingTasks").textContent=pending.length;
+  document.getElementById("docCount").textContent=docCount;
+}
+
+/* AI DEMO RESPONSES */
+
+function askAI(){
+  const q=document.getElementById("aiQuestion").value.trim();
+  const lang=document.getElementById("aiLanguage").value;
+  const out=document.getElementById("aiOutput");
+
+  if(!q){
+    alert("Please enter your question first.");
+    return;
+  }
+
+  const answer=demoAnswer(q,lang);
+
+  out.innerHTML=`
+    <div class="output">
+      <b>✦ AI Workspace — Demo Answer</b>
+      <br><br>${escapeHTML(answer)}
+      <br><br>
+      <button class="btn" onclick="copyText('aiOutput')">Copy Answer</button>
+      <button class="btn" onclick="saveOutput('AI Assistant',document.getElementById('aiOutput').innerText)">Save to History</button>
+    </div>`;
+
+  logHistory("AI question: "+q.substring(0,90));
+}
+
+function demoAnswer(q,lang){
+  const isUrdu=lang==="Urdu";
+  const isHindi=lang==="Hindi";
+
+  let intro=isUrdu
+  ?"آپ کے سوال کے مطابق، اسے آسان مراحل میں حل کرتے ہیں:"
+  :isHindi
+  ?"आपके सवाल के अनुसार, इसे आसान चरणों में हल करते हैं:"
+  :"Let's break your request into simple, actionable steps:";
+
+  let steps=isUrdu
+  ? "\n\n1. اپنے مقصد کو واضح کریں۔\n2. ضروری معلومات اور دستاویزات جمع کریں۔\n3. اہم کاموں کو ترتیب دیں۔\n4. پہلے سب سے ضروری کام مکمل کریں۔\n5. ہر مرحلے کے بعد پیش رفت چیک کریں۔\n\nآپ کا سوال:"
+  :isHindi
+  ? "\n\n1. अपना लक्ष्य स्पष्ट करें।\n2. जरूरी जानकारी और दस्तावेज इकट्ठा करें।\n3. जरूरी कामों को क्रम में रखें।\n4. पहले सबसे जरूरी काम पूरा करें।\n5. हर चरण के बाद प्रगति देखें।\n\nआपका सवाल:"
+  : "\n\n1. Define your goal clearly.\n2. Gather the information and documents you need.\n3. Organize the required tasks in order.\n4. Complete the most important step first.\n5. Review your progress after each step.\n\nYour question:";
+
+  return intro+steps+"\n"+q+
+  "\n\nNote: This is a built-in demo response, not a live AI-generated answer. Connect an AI API to get personalized answers.";
+}
+
+/* DOCUMENT UPLOAD */
+
+function handleFile(input){
+  const file=input.files[0];
+  if(!file)return;
+
+  document.getElementById("fileName").textContent="Selected: "+file.name;
+
+  if(file.type==="text/plain"){
+    const reader=new FileReader();
+    reader.onload=function(){
+      document.getElementById("documentText").value=reader.result;
+    };
+    reader.readAsText(file);
+  }else{
+    alert("File selected. For this HTML demo, please paste the document's text into the text box. PDF and image OCR require an additional integration.");
+  }
+}
+
+function analyzeDocument(){
+  const text=document.getElementById("documentText").value.trim();
+  if(!text){
+    alert("Upload a TXT file or paste your document text first.");
+    return;
+  }
+
+  docCount++;
+  renderTasks();
+
+  const sentences=text.match(/[^.!?]+[.!?]*/g)||[text];
+  const summary=sentences.slice(0,5).join(" ").trim();
+  const words=text.split(/\s+/).filter(Boolean);
+  const keywords=[...new Set(words.filter(w=>w.length>6))].slice(0,12);
+
+  const result=
+  "DOCUMENT OVERVIEW\n\n"+
+  summary+
+  "\n\nIMPORTANT WORDS\n"+
+  keywords.join(", ")+
+  "\n\nSUGGESTED NEXT STEPS\n"+
+  "1. Read the document carefully.\n"+
+  "2. Identify the requirements or instructions.\n"+
+  "3. Check for deadlines.\n"+
+  "4. Prepare any required documents.\n"+
+  "5. Contact the issuing organization if anything is unclear.\n\n"+
+  "Note: This is a basic browser demo analysis, not a real AI interpretation.";
+
+  document.getElementById("documentOutput").innerHTML=`
+    <div class="output">
+      <b>Document Analysis</b><br><br>
+      ${escapeHTML(result)}
+      <br><br>
+      <button class="btn" onclick="copyText('documentOutput')">Copy Analysis</button>
+      <button class="btn" onclick="saveOutput('Document Analysis',document.getElementById('documentOutput').innerText)">Save</button>
+    </div>`;
+
+  logHistory("Document analyzed");
+}
+
+/* AI WRITER DEMO */
+
+function writeText(){
+  const type=document.getElementById("writeType").value;
+  const details=document.getElementById("writeDetails").value.trim();
+  const tone=document.getElementById("writeTone").value;
+
+  if(!details){
+    alert("Please provide details about what you want to write.");
+    return;
+  }
+
+  let draft=
+  "Subject: "+type+"\n\n"+
+  "Dear Sir/Madam,\n\n"+
+  details+"\n\n"+
+  "I would appreciate your assistance regarding this matter. Please let me know if any additional information is required.\n\n"+
+  "Thank you for your time and consideration.\n\n"+
+  "Best regards,\n[Your Name]";
+
+  if(tone==="Friendly"){
+    draft="Hello!\n\n"+details+"\n\nThank you so much for your help. Looking forward to hearing from you!\n\nBest regards,\n[Your Name]";
+  }
+
+  document.getElementById("writerOutput").innerHTML=`
+    <div class="output">
+      <b>Draft — ${escapeHTML(type)} (${escapeHTML(tone)})</b>
+      <br><br>${escapeHTML(draft)}
+      <br><br>
+      <button class="btn" onclick="copyText('writerOutput')">Copy Draft</button>
+      <button class="btn" onclick="saveOutput('AI Writer',document.getElementById('writerOutput').innerText)">Save Draft</button>
+    </div>`;
+
+  logHistory("Draft created: "+type);
+}
+
+/* HISTORY */
+
+function logHistory(action){
+  historyData.unshift({
+    action:action,
+    time:new Date().toLocaleString()
+  });
+  historyData=historyData.slice(0,100);
+  localStorage.setItem("donext_history",JSON.stringify(historyData));
+  renderHistory();
+}
+
+function saveOutput(name,text){
+  logHistory(name+" saved");
+  alert("Saved to History!");
+}
+
+function renderHistory(){
+  const el=document.getElementById("historyList");
+  if(!el)return;
+
+  el.innerHTML=historyData.length?
+  historyData.map(h=>`
+    <div class="task">
+      <span>◷</span>
+      <span class="task-title">${escapeHTML(h.action)}</span>
+      <span class="task-date">${escapeHTML(h.time)}</span>
+    </div>`).join("")
+  :'<div class="empty">No activity yet.</div>';
+}
+
+function clearHistory(){
+  if(confirm("Delete all history?")){
+    historyData=[];
+    localStorage.removeItem("donext_history");
+    renderHistory();
+  }
+}
+
+/* SETTINGS */
+
+function saveSettings(){
+  const settings={
+    name:document.getElementById("workspaceName").value,
+    language:document.getElementById("defaultLanguage").value,
+    notifications:document.getElementById("notifications").checked,
+    saveData:document.getElementById("saveData").checked
+  };
+  localStorage.setItem("donext_settings",JSON.stringify(settings));
+  alert("Settings saved!");
+}
+
+function loadSettings(){
+  const s=JSON.parse(localStorage.getItem("donext_settings")||"{}");
+  if(s.name)document.getElementById("workspaceName").value=s.name;
+  if(s.language)document.getElementById("defaultLanguage").value=s.language;
+  if(s.notifications!==undefined)document.getElementById("notifications").checked=s.notifications;
+  if(s.saveData!==undefined)document.getElementById("saveData").checked=s.saveData;
+}
+
+function deleteAllData(){
+  if(confirm("This will permanently delete your tasks and history from this browser. Continue?")){
+    localStorage.removeItem("donext_tasks");
+    localStorage.removeItem("donext_history");
+    localStorage.removeItem("donext_settings");
+    tasks=[];
+    historyData=[];
+    renderTasks();
+    renderHistory();
+    alert("Local data cleared.");
+  }
+}
+
+/* UTILITIES */
+
+function copyText(id){
+  const text=document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text)
+  .then(()=>alert("Copied!"))
+  .catch(()=>alert("Copy failed. Please select and copy manually."));
+}
+
+function escapeHTML(str){
+  return String(str).replace(/[&<>"']/g,m=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[m]));
+}
+
+/* INIT */
+
+document.getElementById("todayDate").textContent=
+new Date().toLocaleDateString(undefined,{
+  weekday:"long",year:"numeric",month:"long",day:"numeric"
+});
+
+loadSettings();
+renderTasks();
+renderHistory();
+
+document.getElementById("taskInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")addTask();
+});
+</script>
+
+</body>
+</html>
